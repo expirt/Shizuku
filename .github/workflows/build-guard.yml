@@ -36,6 +36,28 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      - name: Ensure debug fallback keystore for CI release build
+        run: |
+          KEYSTORE_PATH="${HOME}/.android/debug.keystore"
+          mkdir -p "$(dirname "$KEYSTORE_PATH")"
+          if [ ! -f "$KEYSTORE_PATH" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          cat > signing.properties <<EOF
+          KEYSTORE_FILE=$KEYSTORE_PATH
+          KEYSTORE_PASSWORD=android
+          KEYSTORE_ALIAS=androiddebugkey
+          KEYSTORE_ALIAS_PASSWORD=android
+          EOF
+
       - name: Build APK
         run: |
           if [ "${{ inputs.debug }}" = "true" ]; then
