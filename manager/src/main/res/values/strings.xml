@@ -310,4 +310,27 @@
     <string name="dialog_requesting_legacy_button_open_shizuku">Open Shizuku</string>
     <string name="wadb_notification_attempt_now">Attempt now</string>
 
+    <!-- IMD App Guard integration -->
+    <string name="imd_guard_title">IMD App Guard</string>
+    <string name="imd_guard_summary">Keep Developer options, USB debugging, or Wireless ADB off while selected apps are open, and restore + restart Shizuku when you leave or swipe them away.</string>
+    <string name="imd_guard_master_label">App Guard enabled</string>
+    <string name="imd_guard_status_monitoring">Monitoring guarded apps</string>
+    <string name="imd_guard_status_active">Guarding %1$s</string>
+    <string name="imd_guard_status_stopped">Service stopped</string>
+    <string name="imd_guard_blocked_count">Blocked %1$d re-enable attempt(s)</string>
+    <string name="imd_guard_notif_monitoring">Watching guarded apps in background</string>
+    <string name="imd_guard_notif_active">Guarding %1$s — settings held off</string>
+    <string name="imd_guard_notif_active_blocked">Guarding %1$s — %2$d blocked</string>
+    <string name="imd_guard_stop">Stop</string>
+    <string name="imd_guard_apps_header">Guarded apps</string>
+    <string name="imd_guard_add_app">Add app</string>
+    <string name="imd_guard_empty">No guarded apps yet. Tap Add app to protect an app.</string>
+    <string name="imd_guard_dev_options">Developer options</string>
+    <string name="imd_guard_usb_debugging">USB debugging</string>
+    <string name="imd_guard_wireless_adb">Wireless ADB</string>
+    <string name="imd_guard_remove">Remove</string>
+    <string name="imd_guard_search_apps">Search apps…</string>
+    <string name="imd_guard_show_system">Show system apps</string>
+    <string name="imd_guard_open_usage_access">Grant Usage Access</string>
+
 </resources>

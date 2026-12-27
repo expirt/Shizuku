@@ -65,3 +65,6 @@
 -repackageclasses rikka.shizuku
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# IMD App Guard serialization and components
+-keep class moe.shizuku.manager.guard.** { *; }

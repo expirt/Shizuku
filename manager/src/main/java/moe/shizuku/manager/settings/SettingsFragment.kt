@@ -306,6 +306,11 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
         updateModePreference.value = ShizukuSettings.getUpdateMode()
 
+        findPreference<Preference>("imd_app_guard")?.setOnPreferenceClickListener {
+            startActivity(Intent(context, moe.shizuku.manager.guard.AppGuardActivity::class.java))
+            true
+        }
+
         helpPreference.setOnPreferenceClickListener {
             CustomTabsHelper.launchUrlOrCopy(context, context.getString(R.string.help_url))
             true

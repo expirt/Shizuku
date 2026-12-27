@@ -1,0 +1,51 @@
+name: Build Shizuku (IMD App Guard)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: 'Build debug APK instead of release'
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK Licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build APK
+        run: |
+          if [ "${{ inputs.debug }}" = "true" ]; then
+            ./gradlew :manager:assembleDebug --stacktrace
+          else
+            ./gradlew :manager:assembleRelease --stacktrace
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shizuku-imd-guard-${{ inputs.debug && 'debug' || 'release' }}
+          path: manager/build/outputs/apk/${{ inputs.debug && 'debug' || 'release' }}/*.apk

@@ -36,6 +36,11 @@
             android:title="@string/settings_auto_disable_usb_debugging"
             android:summary="@string/settings_auto_disable_usb_debugging_summary" />
 
+        <Preference
+            android:key="imd_app_guard"
+            android:title="@string/imd_guard_title"
+            android:summary="@string/imd_guard_summary" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

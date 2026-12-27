@@ -6,6 +6,8 @@ import android.os.Build
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import com.topjohnwu.superuser.Shell
+import moe.shizuku.manager.guard.AppGuardService
+import moe.shizuku.manager.guard.AppGuardStore
 import moe.shizuku.manager.ktx.logd
 import moe.shizuku.manager.service.WatchdogService
 import moe.shizuku.manager.utils.ShizukuStateMachine
@@ -44,6 +46,8 @@ class ShizukuApplication : Application() {
         AppCompatDelegate.setDefaultNightMode(ShizukuSettings.getNightMode())
 
         if(ShizukuSettings.getWatchdog()) WatchdogService.start(context)
+        AppGuardStore.init(context)
+        if (AppGuardStore.masterEnabled.value) AppGuardService.start(context)
     }
 
     override fun onCreate() {
