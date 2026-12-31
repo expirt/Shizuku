@@ -192,7 +192,7 @@
         <service
             android:name=".adb.AdbPairingService"
             android:enabled="true"
-            android:exported="false"
+            android:exported="true"
             android:foregroundServiceType="shortService" />
 
         <service
@@ -209,7 +209,7 @@
 
         <service
             android:name=".service.WatchdogService"
-            android:exported="false"
+            android:exported="true"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -275,7 +275,7 @@
 
         <service
             android:name=".guard.AppGuardService"
-            android:exported="false"
+            android:exported="true"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
