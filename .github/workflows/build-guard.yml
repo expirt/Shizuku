@@ -66,6 +66,42 @@ jobs:
             ./gradlew :manager:assembleRelease --stacktrace
           fi
 
+      - name: Sign APK with fnrod.bks
+        env:
+          BKS_KEYSTORE: ${{ secrets.BKS_KEYSTORE }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$BKS_KEYSTORE" ]; then
+            echo "BKS_KEYSTORE secret not set; skipping custom BKS signing."
+            exit 0
+          fi
+          APK_DIR="manager/build/outputs/apk/${{ inputs.debug && 'debug' || 'release' }}"
+          SRC_APK=$(ls "$APK_DIR"/*.apk | head -n 1)
+          BKS_PATH="${RUNNER_TEMP}/fnrod.bks"
+          BCPROV_JAR="${RUNNER_TEMP}/bcprov-jdk18on.jar"
+          SIGNED_APK="${APK_DIR}/shizuku-fnrod-signed.apk"
+
+          printf '%s' "$BKS_KEYSTORE" | base64 --decode > "$BKS_PATH"
+          curl -sSL -o "$BCPROV_JAR" \
+            "https://repo1.maven.org/maven2/org/bouncycastle/bcprov-jdk18on/1.80/bcprov-jdk18on-1.80.jar"
+
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$BKS_PATH" \
+            --ks-type BKS \
+            --ks-key-alias "$KEYSTORE_ALIAS" \
+            --ks-pass "pass:${KEYSTORE_PASSWORD}" \
+            --key-pass "pass:${KEYSTORE_PASSWORD}" \
+            --provider-class org.bouncycastle.jce.provider.BouncyCastleProvider \
+            --provider-path "$BCPROV_JAR" \
+            --out "$SIGNED_APK" \
+            "$SRC_APK"
+
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$SIGNED_APK"
+          mv "$SIGNED_APK" "$SRC_APK"
+          rm -f "$BKS_PATH"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
