@@ -87,14 +87,13 @@ jobs:
             "https://repo1.maven.org/maven2/org/bouncycastle/bcprov-jdk18on/1.80/bcprov-jdk18on-1.80.jar"
 
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          "$BUILD_TOOLS/apksigner" sign \
+          java -cp "${BCPROV_JAR}:${BUILD_TOOLS}/lib/apksigner.jar" com.android.apksigner.ApkSignerTool sign \
             --ks "$BKS_PATH" \
             --ks-type BKS \
             --ks-key-alias "$KEYSTORE_ALIAS" \
             --ks-pass "pass:${KEYSTORE_PASSWORD}" \
             --key-pass "pass:${KEYSTORE_PASSWORD}" \
             --provider-class org.bouncycastle.jce.provider.BouncyCastleProvider \
-            --provider-path "$BCPROV_JAR" \
             --out "$SIGNED_APK" \
             "$SRC_APK"
 
