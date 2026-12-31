@@ -50,15 +50,19 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         }
 
         fun start (context: Context, scope: CoroutineScope) {
+            // Re-sync state so a previously failed/interrupted start cannot keep the button stuck.
             if (ShizukuStateMachine.get() == ShizukuStateMachine.State.STARTING) {
-                Toast.makeText(context, context.getString(R.string.toast_shizuku_already_starting), Toast.LENGTH_SHORT).show()
-                return
+                val refreshed = ShizukuStateMachine.update()
+                if (refreshed == ShizukuStateMachine.State.RUNNING) return
             }
 
             context.sendBroadcast(Intent(context, NotifCancelReceiver::class.java))
 
             val cr = context.contentResolver
             if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
+                // Ensure Developer Options is enabled first; otherwise ADB / Wireless ADB toggles
+                // are ignored after a guarded app hid Developer Options.
+                Settings.Global.putInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 1)
                 Settings.Global.putInt(cr, Settings.Global.ADB_ENABLED, 1)
                 Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
             }
@@ -77,6 +81,9 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
                 WadbNotEnabledDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
             // If ADB IS NOT listening to a TCP port but the device supports TLS, start mDns discovery
             } else if (tcpPort <= 0) {
+                if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
+                    Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
+                }
                 AdbDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
             // If ADB IS listening to a TCP port but the user wants to close it and use TLS instead, close the TCP port and start mDns discovery
             } else if (!tcpMode) {

@@ -68,6 +68,10 @@ object AdbStarter {
         } finally {
             if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED)
                 Settings.Global.putInt(context.contentResolver, "adb_wifi_enabled", 0)
+            // Never leave the state machine stuck in STARTING after an error/timeout.
+            if (ShizukuStateMachine.get() == ShizukuStateMachine.State.STARTING) {
+                ShizukuStateMachine.update()
+            }
         }
     }
 

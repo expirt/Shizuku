@@ -261,10 +261,17 @@ class AppGuardService : Service() {
             leaveJob?.cancel()
             leaveJob = null
             scope.launch { activateForConfig(matched) }
-        } else if (activePackage != null && leaveJob?.isActive != true) {
-            leaveJob = scope.launch {
-                delay(LEAVE_GRACE_PERIOD_MS)
-                deactivateAndRestore(reason = "left_to_$packageName")
+        } else if (activePackage != null) {
+            if (packageName == this.packageName) {
+                // Returning directly to Shizuku: restore immediately with zero grace delay.
+                leaveJob?.cancel()
+                leaveJob = null
+                scope.launch { deactivateAndRestore(reason = "returned_to_shizuku") }
+            } else if (leaveJob?.isActive != true) {
+                leaveJob = scope.launch {
+                    delay(LEAVE_GRACE_PERIOD_MS)
+                    deactivateAndRestore(reason = "left_to_$packageName")
+                }
             }
         }
     }
